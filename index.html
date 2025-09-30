@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление устройствами</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .drop-zone {
+            border: 3px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .drop-zone.drag-over {
+            background: rgba(52, 152, 219, 0.2);
+            border-color: #2980b9;
+            transform: scale(1.02);
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .preview-area {
+            margin-top: 20px;
+            min-height: 100px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .text-preview {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .location-info, .camera-feed {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 2px solid #ecf0f1;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .captured-image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .file-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .file-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .sections-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+
+        .coordinates {
+            font-family: monospace;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>😈 Управление устройствами</h1>
+            <div class="subtitle">FileReader API, Drag and Drop, Geolocation, Web Camera</div>
+        </header>
+
+        <div class="sections-grid">
+            <div class="section">
+                <h2 class="section-title">😈 FileReader API</h2>
+                <input type="file" id="fileInput" class="file-input" multiple accept="image/*,text/plain">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    😈 Выбрать файлы
+                </button>
+                <div class="preview-area" id="filePreview">
+                    <div class="status info">😈 Выберите файлы для просмотра</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">😈 Drag and Drop</h2>
+                <div class="drop-zone" id="dropZone">
+                    <div>😈 Перетащите файлы сюда</div>
+                    <div style="font-size: 0.9em; color: #7f8c8d; margin-top: 10px;">
+                        Поддерживаются изображения и текстовые файлы
+                    </div>
+                </div>
+                <div class="preview-area" id="dropPreview">
+                    <div class="status info">😈 Перетащите файлы в зону выше</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">😈 Геолокация</h2>
+                <button class="btn btn-success" onclick="getLocation()">
+                    😈 Получить местоположение
+                </button>
+                <div class="location-info" id="locationInfo">
+                    <div class="status info">😈 Нажмите кнопку для получения координат</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">😈 Веб-камера</h2>
+                <button class="btn" onclick="startCamera()" id="startCameraBtn">
+                    😈 Включить камеру
+                </button>
+                <button class="btn btn-success" onclick="takePhoto()" id="takePhotoBtn" disabled>
+                    😈 Сделать фото
+                </button>
+                <button class="btn btn-danger" onclick="stopCamera()" id="stopCameraBtn" disabled>
+                    😈 Выключить камеру
+                </button>
+                
+                <div class="camera-feed">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    <div id="photoResult"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+
+        fileInput.addEventListener('change', function(e) {
+            handleFiles(e.target.files, filePreview);
+        });
+
+        const dropZone = document.getElementById('dropZone');
+        const dropPreview = document.getElementById('dropPreview');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropZone.classList.add('drag-over');
+        }
+
+        function unhighlight() {
+            dropZone.classList.remove('drag-over');
+        }
+
+        dropZone.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files, dropPreview);
+            showStatus(dropPreview, '😈 Файлы успешно загружены!', 'success');
+        });
+
+        function handleFiles(files, previewElement) {
+            previewElement.innerHTML = '';
+            
+            if (files.length === 0) {
+                previewElement.innerHTML = '<div class="status error">😈 Файлы не выбраны</div>';
+                return;
+            }
+
+            for (let file of files) {
+                const reader = new FileReader();
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `<span class="file-icon">😈</span> ${file.name} (${formatFileSize(file.size)})`;
+                previewElement.appendChild(fileItem);
+
+                reader.onload = function(e) {
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'image-preview';
+                        previewElement.appendChild(img);
+                    } else if (file.type === 'text/plain') {
+                        const textDiv = document.createElement('div');
+                        textDiv.className = 'text-preview';
+                        textDiv.textContent = e.target.result.substring(0, 500) + (e.target.result.length > 500 ? '...' : '');
+                        previewElement.appendChild(textDiv);
+                    }
+                };
+
+                if (file.type.startsWith('image/')) {
+                    reader.readAsDataURL(file);
+                } else if (file.type === 'text/plain') {
+                    reader.readAsText(file);
+                } else {
+                    const unsupportedDiv = document.createElement('div');
+                    unsupportedDiv.className = 'status error';
+                    unsupportedDiv.textContent = '😈 Этот тип файла не поддерживается для предпросмотра';
+                    previewElement.appendChild(unsupportedDiv);
+                }
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showStatus(element, message, type) {
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            element.appendChild(statusDiv);
+            
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+
+        function getLocation() {
+            const locationInfo = document.getElementById('locationInfo');
+            
+            if (!navigator.geolocation) {
+                locationInfo.innerHTML = '<div class="status error">😈 Геолокация не поддерживается вашим браузером</div>';
+                return;
+            }
+
+            locationInfo.innerHTML = '<div class="status info">😈 Определение местоположения...</div>';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    
+                    locationInfo.innerHTML = `
+                        <div class="status success">😈 Местоположение получено успешно!</div>
+                        <div class="coordinates">
+                            😈 Широта: ${lat.toFixed(6)}<br>
+                            😈 Долгота: ${lng.toFixed(6)}<br>
+                            😈 Точность: ${accuracy} метров
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}" 
+                               target="_blank" class="btn">
+                                😈 Посмотреть на карте
+                            </a>
+                        </div>
+                    `;
+                },
+                function(error) {
+                    let errorMessage = '😈 Не удалось получить местоположение: ';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage += 'Доступ запрещен пользователем';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage += 'Информация о местоположении недоступна';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage += 'Время ожидания истекло';
+                            break;
+                        default:
+                            errorMessage += 'Неизвестная ошибка';
+                    }
+                    locationInfo.innerHTML = `<div class="status error">${errorMessage}</div>`;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const photoResult = document.getElementById('photoResult');
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const takePhotoBtn = document.getElementById('takePhotoBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+
+        let stream = null;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false 
+                });
+                
+                video.srcObject = stream;
+                startCameraBtn.disabled = true;
+                takePhotoBtn.disabled = false;
+                stopCameraBtn.disabled = false;
+                
+                showStatus(photoResult, '😈 Камера успешно активирована!', 'success');
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                showStatus(photoResult, `😈 Ошибка доступа к камере: ${error.message}`, 'error');
+            }
+        }
+
+        function takePhoto() {
+            if (!stream) {
+                showStatus(photoResult, '😈 Сначала включите камеру', 'error');
+                return;
+            }
+
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const photoDataUrl = canvas.toDataURL('image/png');
+            const img = document.createElement('img');
+            img.src = photoDataUrl;
+            img.className = 'captured-image';
+            
+            photoResult.innerHTML = '';
+            photoResult.appendChild(img);
+            
+            showStatus(photoResult, '😈 Фото успешно сделано!', 'success');
+            
+            const downloadLink = document.createElement('a');
+            downloadLink.href = photoDataUrl;
+            downloadLink.download = `photo_${new Date().getTime()}.png`;
+            downloadLink.className = 'btn';
+            downloadLink.textContent = '😈 Скачать фото';
+            downloadLink.style.marginTop = '10px';
+            downloadLink.style.display = 'inline-block';
+            photoResult.appendChild(downloadLink);
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                video.srcObject = null;
+                
+                startCameraBtn.disabled = false;
+                takePhotoBtn.disabled = true;
+                stopCameraBtn.disabled = true;
+                
+                showStatus(photoResult, '😈 Камера выключена', 'info');
+            }
+        }
+
+        window.addEventListener('beforeunload', function() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
